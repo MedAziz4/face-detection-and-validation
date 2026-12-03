@@ -1,6 +1,6 @@
 import unittest
 
-from gateway.app import decide_verdict
+from gateway.decisions import decide_verdict
 
 
 class GatewayDecisionTests(unittest.TestCase):

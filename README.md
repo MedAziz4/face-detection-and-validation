@@ -25,7 +25,7 @@ Le détecteur et le module partagé `crops.py` fournissent les boîtes et crops 
 
 ## 2. Ce qui est déjà dans ce dépôt
 
-- `detector/` : détection, entraînement et module d'identité.
+- `detector/` : `model.py`, `geometry.py`, `losses.py`, `inference.py` et `metrics.py` for detection; `dataset.py`, `evaluation.py` et `trainer.py` for training; `embeddings.py` and `identity.py` for identity. `detector_lib.py` preserves the existing detector API.
 - `head_cover/app.py` : API FastAPI de classification, mock par défaut ; mode modèle optionnel.
 - `head_cover/train.py` et `head_cover/evaluate.py` : entraînement MobileNetV2 et comparaison A/B.
 - `mask/` : service de classification du masque, entraînement MobileNetV2 et évaluation.
