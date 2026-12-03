@@ -1,0 +1,10 @@
+{
+ "threshold_far": 0.6237332820892334,
+ "tar_at_far": 0.9484536082474226,
+ "far_at_far": 0.0,
+ "threshold_balanced": 0.5814206600189209,
+ "balanced_acc": 0.984135166093929,
+ "acc_genuine": 0.9381443298969072,
+ "acc_genuine_synthetic_mask": 0.5360824742268041,
+ "impostor_rejection": 1.0
+}

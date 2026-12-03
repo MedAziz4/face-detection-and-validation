@@ -1,0 +1,82 @@
+device=cuda amp=True train=4402 val=776 params=2,355,173 epochs=80
+ep   1/80 | loss 1.753 (obj 0.676 box 0.538) | val 1.423 | mAP@.5 0.117 | P 0.50 R 0.00 R_large 0.00 | 32s | ETA 41.7 min  <- best
+ep   2/80 | loss 1.350 (obj 0.396 box 0.477) | val 1.248 | mAP@.5 0.254 | P 0.77 R 0.08 R_large 0.11 | 30s | ETA 40.0 min  <- best
+ep   3/80 | loss 1.189 (obj 0.325 box 0.432) | val 1.099 | mAP@.5 0.497 | P 0.93 R 0.16 R_large 0.26 | 29s | ETA 38.8 min  <- best
+ep   4/80 | loss 1.040 (obj 0.264 box 0.388) | val 0.965 | mAP@.5 0.615 | P 0.89 R 0.37 R_large 0.54 | 30s | ETA 38.2 min  <- best
+ep   5/80 | loss 0.946 (obj 0.228 box 0.359) | val 0.931 | mAP@.5 0.649 | P 0.91 R 0.43 R_large 0.58 | 31s | ETA 37.8 min  <- best
+ep   6/80 | loss 0.872 (obj 0.197 box 0.337) | val 0.880 | mAP@.5 0.685 | P 0.96 R 0.36 R_large 0.63 | 29s | ETA 37.1 min  <- best
+ep   7/80 | loss 0.825 (obj 0.182 box 0.322) | val 0.812 | mAP@.5 0.735 | P 0.96 R 0.46 R_large 0.61 | 29s | ETA 36.3 min  <- best
+ep   8/80 | loss 0.787 (obj 0.166 box 0.311) | val 0.789 | mAP@.5 0.741 | P 0.92 R 0.54 R_large 0.70 | 29s | ETA 35.7 min  <- best
+ep   9/80 | loss 0.748 (obj 0.153 box 0.298) | val 0.718 | mAP@.5 0.815 | P 0.93 R 0.65 R_large 0.78 | 28s | ETA 35.0 min  <- best
+ep  10/80 | loss 0.714 (obj 0.140 box 0.287) | val 0.768 | mAP@.5 0.773 | P 0.92 R 0.64 R_large 0.81 | 29s | ETA 34.4 min
+ep  11/80 | loss 0.694 (obj 0.134 box 0.280) | val 0.734 | mAP@.5 0.795 | P 0.94 R 0.65 R_large 0.83 | 28s | ETA 33.8 min
+ep  12/80 | loss 0.674 (obj 0.127 box 0.273) | val 0.728 | mAP@.5 0.824 | P 0.94 R 0.68 R_large 0.83 | 28s | ETA 33.2 min  <- best
+ep  13/80 | loss 0.664 (obj 0.126 box 0.269) | val 0.657 | mAP@.5 0.857 | P 0.96 R 0.71 R_large 0.81 | 28s | ETA 32.6 min  <- best
+ep  14/80 | loss 0.647 (obj 0.120 box 0.263) | val 0.655 | mAP@.5 0.858 | P 0.94 R 0.74 R_large 0.89 | 28s | ETA 32.1 min  <- best
+ep  15/80 | loss 0.637 (obj 0.114 box 0.262) | val 0.655 | mAP@.5 0.843 | P 0.97 R 0.69 R_large 0.84 | 28s | ETA 31.5 min
+ep  16/80 | loss 0.618 (obj 0.109 box 0.254) | val 0.624 | mAP@.5 0.866 | P 0.96 R 0.73 R_large 0.88 | 28s | ETA 30.9 min  <- best
+ep  17/80 | loss 0.610 (obj 0.104 box 0.253) | val 0.636 | mAP@.5 0.865 | P 0.97 R 0.72 R_large 0.88 | 28s | ETA 30.4 min
+ep  18/80 | loss 0.606 (obj 0.105 box 0.251) | val 0.663 | mAP@.5 0.848 | P 0.98 R 0.72 R_large 0.88 | 28s | ETA 29.8 min
+ep  19/80 | loss 0.587 (obj 0.097 box 0.245) | val 0.638 | mAP@.5 0.876 | P 0.97 R 0.74 R_large 0.88 | 29s | ETA 29.4 min  <- best
+ep  20/80 | loss 0.573 (obj 0.096 box 0.239) | val 0.612 | mAP@.5 0.871 | P 0.95 R 0.77 R_large 0.86 | 28s | ETA 28.8 min
+ep  21/80 | loss 0.572 (obj 0.095 box 0.239) | val 0.618 | mAP@.5 0.866 | P 0.97 R 0.76 R_large 0.91 | 27s | ETA 28.3 min
+ep  22/80 | loss 0.564 (obj 0.093 box 0.235) | val 0.597 | mAP@.5 0.876 | P 0.97 R 0.75 R_large 0.90 | 27s | ETA 27.7 min
+ep  23/80 | loss 0.553 (obj 0.088 box 0.232) | val 0.594 | mAP@.5 0.883 | P 0.95 R 0.79 R_large 0.88 | 28s | ETA 27.2 min  <- best
+ep  24/80 | loss 0.552 (obj 0.086 box 0.233) | val 0.580 | mAP@.5 0.895 | P 0.98 R 0.73 R_large 0.87 | 27s | ETA 26.7 min  <- best
+ep  25/80 | loss 0.536 (obj 0.083 box 0.227) | val 0.566 | mAP@.5 0.896 | P 0.95 R 0.81 R_large 0.92 | 27s | ETA 26.2 min  <- best
+ep  26/80 | loss 0.539 (obj 0.083 box 0.228) | val 0.566 | mAP@.5 0.900 | P 0.98 R 0.77 R_large 0.90 | 27s | ETA 25.7 min  <- best
+ep  27/80 | loss 0.525 (obj 0.080 box 0.223) | val 0.569 | mAP@.5 0.901 | P 0.96 R 0.81 R_large 0.92 | 27s | ETA 25.1 min  <- best
+ep  28/80 | loss 0.518 (obj 0.079 box 0.219) | val 0.575 | mAP@.5 0.889 | P 0.97 R 0.78 R_large 0.90 | 27s | ETA 24.6 min
+ep  29/80 | loss 0.516 (obj 0.079 box 0.219) | val 0.546 | mAP@.5 0.909 | P 0.97 R 0.79 R_large 0.90 | 27s | ETA 24.1 min  <- best
+ep  30/80 | loss 0.514 (obj 0.077 box 0.218) | val 0.561 | mAP@.5 0.906 | P 0.98 R 0.78 R_large 0.90 | 27s | ETA 23.6 min
+ep  31/80 | loss 0.508 (obj 0.075 box 0.216) | val 0.547 | mAP@.5 0.907 | P 0.98 R 0.79 R_large 0.89 | 34s | ETA 23.3 min
+ep  32/80 | loss 0.498 (obj 0.070 box 0.214) | val 0.573 | mAP@.5 0.898 | P 0.96 R 0.80 R_large 0.91 | 39s | ETA 23.1 min
+ep  33/80 | loss 0.501 (obj 0.073 box 0.214) | val 0.529 | mAP@.5 0.911 | P 0.98 R 0.81 R_large 0.90 | 36s | ETA 22.8 min  <- best
+ep  34/80 | loss 0.491 (obj 0.071 box 0.210) | val 0.539 | mAP@.5 0.916 | P 0.97 R 0.79 R_large 0.90 | 38s | ETA 22.5 min  <- best
+ep  35/80 | loss 0.481 (obj 0.066 box 0.208) | val 0.567 | mAP@.5 0.907 | P 0.96 R 0.81 R_large 0.93 | 35s | ETA 22.1 min
+ep  36/80 | loss 0.477 (obj 0.066 box 0.206) | val 0.534 | mAP@.5 0.913 | P 0.98 R 0.79 R_large 0.92 | 26s | ETA 21.5 min
+ep  37/80 | loss 0.471 (obj 0.065 box 0.203) | val 0.523 | mAP@.5 0.918 | P 0.97 R 0.80 R_large 0.90 | 27s | ETA 21.0 min  <- best
+ep  38/80 | loss 0.476 (obj 0.067 box 0.204) | val 0.521 | mAP@.5 0.917 | P 0.99 R 0.78 R_large 0.90 | 27s | ETA 20.5 min
+ep  39/80 | loss 0.460 (obj 0.061 box 0.199) | val 0.529 | mAP@.5 0.917 | P 0.95 R 0.84 R_large 0.93 | 27s | ETA 20.0 min
+ep  40/80 | loss 0.456 (obj 0.061 box 0.197) | val 0.517 | mAP@.5 0.918 | P 0.99 R 0.80 R_large 0.92 | 32s | ETA 19.5 min
+ep  41/80 | loss 0.455 (obj 0.059 box 0.198) | val 0.523 | mAP@.5 0.922 | P 0.97 R 0.82 R_large 0.92 | 39s | ETA 19.2 min  <- best
+ep  42/80 | loss 0.444 (obj 0.056 box 0.194) | val 0.517 | mAP@.5 0.924 | P 0.97 R 0.83 R_large 0.92 | 27s | ETA 18.7 min  <- best
+ep  43/80 | loss 0.441 (obj 0.057 box 0.192) | val 0.506 | mAP@.5 0.929 | P 0.97 R 0.83 R_large 0.92 | 28s | ETA 18.2 min  <- best
+ep  44/80 | loss 0.437 (obj 0.054 box 0.192) | val 0.520 | mAP@.5 0.924 | P 0.98 R 0.83 R_large 0.92 | 27s | ETA 17.6 min
+ep  45/80 | loss 0.429 (obj 0.054 box 0.188) | val 0.510 | mAP@.5 0.924 | P 0.98 R 0.82 R_large 0.93 | 26s | ETA 17.1 min
+ep  46/80 | loss 0.425 (obj 0.054 box 0.186) | val 0.500 | mAP@.5 0.925 | P 0.98 R 0.82 R_large 0.93 | 27s | ETA 16.6 min
+ep  47/80 | loss 0.426 (obj 0.052 box 0.187) | val 0.501 | mAP@.5 0.924 | P 0.96 R 0.86 R_large 0.93 | 27s | ETA 16.1 min
+ep  48/80 | loss 0.419 (obj 0.051 box 0.184) | val 0.496 | mAP@.5 0.923 | P 0.98 R 0.83 R_large 0.93 | 27s | ETA 15.6 min
+ep  49/80 | loss 0.414 (obj 0.050 box 0.182) | val 0.489 | mAP@.5 0.926 | P 0.96 R 0.85 R_large 0.93 | 27s | ETA 15.0 min
+ep  50/80 | loss 0.404 (obj 0.048 box 0.178) | val 0.487 | mAP@.5 0.930 | P 0.97 R 0.86 R_large 0.94 | 28s | ETA 14.6 min  <- best
+ep  51/80 | loss 0.402 (obj 0.046 box 0.178) | val 0.492 | mAP@.5 0.932 | P 0.97 R 0.85 R_large 0.93 | 26s | ETA 14.0 min  <- best
+ep  52/80 | loss 0.400 (obj 0.046 box 0.177) | val 0.478 | mAP@.5 0.937 | P 0.97 R 0.86 R_large 0.93 | 26s | ETA 13.5 min  <- best
+ep  53/80 | loss 0.398 (obj 0.044 box 0.177) | val 0.484 | mAP@.5 0.934 | P 0.97 R 0.86 R_large 0.95 | 25s | ETA 13.0 min
+ep  54/80 | loss 0.392 (obj 0.043 box 0.175) | val 0.479 | mAP@.5 0.936 | P 0.97 R 0.86 R_large 0.94 | 27s | ETA 12.5 min
+ep  55/80 | loss 0.385 (obj 0.043 box 0.171) | val 0.485 | mAP@.5 0.936 | P 0.97 R 0.86 R_large 0.94 | 27s | ETA 12.0 min
+ep  56/80 | loss 0.385 (obj 0.042 box 0.171) | val 0.487 | mAP@.5 0.926 | P 0.97 R 0.86 R_large 0.95 | 26s | ETA 11.5 min
+ep  57/80 | loss 0.381 (obj 0.040 box 0.170) | val 0.475 | mAP@.5 0.940 | P 0.98 R 0.86 R_large 0.94 | 27s | ETA 11.0 min  <- best
+ep  58/80 | loss 0.377 (obj 0.040 box 0.168) | val 0.470 | mAP@.5 0.936 | P 0.97 R 0.87 R_large 0.94 | 27s | ETA 10.5 min
+ep  59/80 | loss 0.370 (obj 0.038 box 0.166) | val 0.469 | mAP@.5 0.936 | P 0.97 R 0.87 R_large 0.95 | 27s | ETA 10.0 min
+ep  60/80 | loss 0.368 (obj 0.037 box 0.166) | val 0.472 | mAP@.5 0.935 | P 0.97 R 0.87 R_large 0.94 | 26s | ETA 9.6 min
+ep  61/80 | loss 0.369 (obj 0.036 box 0.166) | val 0.471 | mAP@.5 0.937 | P 0.97 R 0.86 R_large 0.94 | 26s | ETA 9.1 min
+ep  62/80 | loss 0.362 (obj 0.035 box 0.163) | val 0.467 | mAP@.5 0.939 | P 0.97 R 0.87 R_large 0.95 | 26s | ETA 8.6 min
+ep  63/80 | loss 0.355 (obj 0.035 box 0.160) | val 0.465 | mAP@.5 0.943 | P 0.97 R 0.87 R_large 0.94 | 26s | ETA 8.1 min  <- best
+ep  64/80 | loss 0.356 (obj 0.034 box 0.161) | val 0.468 | mAP@.5 0.937 | P 0.97 R 0.87 R_large 0.95 | 27s | ETA 7.6 min
+ep  65/80 | loss 0.358 (obj 0.036 box 0.161) | val 0.464 | mAP@.5 0.942 | P 0.97 R 0.87 R_large 0.95 | 26s | ETA 7.1 min
+ep  66/80 | loss 0.354 (obj 0.034 box 0.160) | val 0.462 | mAP@.5 0.944 | P 0.97 R 0.87 R_large 0.95 | 26s | ETA 6.6 min  <- best
+ep  67/80 | loss 0.346 (obj 0.033 box 0.157) | val 0.463 | mAP@.5 0.943 | P 0.97 R 0.88 R_large 0.94 | 26s | ETA 6.2 min
+ep  68/80 | loss 0.344 (obj 0.034 box 0.155) | val 0.465 | mAP@.5 0.940 | P 0.97 R 0.87 R_large 0.94 | 25s | ETA 5.7 min
+ep  69/80 | loss 0.343 (obj 0.034 box 0.154) | val 0.461 | mAP@.5 0.941 | P 0.97 R 0.88 R_large 0.94 | 25s | ETA 5.2 min
+ep  70/80 | loss 0.341 (obj 0.032 box 0.154) | val 0.460 | mAP@.5 0.938 | P 0.97 R 0.87 R_large 0.95 | 27s | ETA 4.7 min
+ep  71/80 | loss 0.342 (obj 0.032 box 0.155) | val 0.460 | mAP@.5 0.942 | P 0.97 R 0.87 R_large 0.94 | 27s | ETA 4.2 min
+ep  72/80 | loss 0.342 (obj 0.032 box 0.155) | val 0.460 | mAP@.5 0.940 | P 0.97 R 0.87 R_large 0.94 | 27s | ETA 3.8 min
+ep  73/80 | loss 0.333 (obj 0.030 box 0.152) | val 0.461 | mAP@.5 0.940 | P 0.97 R 0.87 R_large 0.95 | 26s | ETA 3.3 min
+ep  74/80 | loss 0.335 (obj 0.031 box 0.152) | val 0.460 | mAP@.5 0.940 | P 0.97 R 0.88 R_large 0.95 | 26s | ETA 2.8 min
+ep  75/80 | loss 0.333 (obj 0.031 box 0.151) | val 0.461 | mAP@.5 0.939 | P 0.97 R 0.87 R_large 0.95 | 26s | ETA 2.3 min
+ep  76/80 | loss 0.334 (obj 0.031 box 0.152) | val 0.460 | mAP@.5 0.941 | P 0.97 R 0.87 R_large 0.95 | 25s | ETA 1.9 min
+ep  77/80 | loss 0.335 (obj 0.031 box 0.152) | val 0.459 | mAP@.5 0.941 | P 0.97 R 0.88 R_large 0.95 | 26s | ETA 1.4 min
+ep  78/80 | loss 0.336 (obj 0.031 box 0.152) | val 0.459 | mAP@.5 0.941 | P 0.97 R 0.88 R_large 0.95 | 26s | ETA 0.9 min
+ep  79/80 | loss 0.332 (obj 0.030 box 0.151) | val 0.459 | mAP@.5 0.941 | P 0.97 R 0.88 R_large 0.95 | 26s | ETA 0.5 min
+ep  80/80 | loss 0.331 (obj 0.030 box 0.151) | val 0.459 | mAP@.5 0.942 | P 0.97 R 0.88 R_large 0.95 | 26s | ETA 0.0 min
+DONE. best val mAP@0.5 = 0.944

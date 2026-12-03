@@ -1,0 +1,19 @@
+{
+ "data_dir": "/content/hospital_p1/data",
+ "ckpt_dir": "/content/hospital_p1/checkpoints",
+ "out_dir": "/content/hospital_p1/outputs",
+ "img_size": 224,
+ "width": 32,
+ "batch": 32,
+ "epochs": 80,
+ "lr": 0.002,
+ "wd": 0.0005,
+ "lambda_box": 2.0,
+ "obj_loss": "focal",
+ "ckpt_every": 5,
+ "num_workers": 2,
+ "large_face_px": 40,
+ "seed": 0,
+ "resume": true,
+ "amp": true
+}
