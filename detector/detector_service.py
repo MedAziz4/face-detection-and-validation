@@ -13,13 +13,15 @@ detector_service.py  —  الشخص 1
 ملاحظة: الحقل "detector" إضافي على العقد ولا يكسر الـ gateway (يتجاهله)، لكنه يضمن أن البديل موسوم.
 
 التشغيل:
-    DETECTOR=scratch   DETECTOR_CKPT=checkpoints/best.pt  uvicorn detector_service:app --port 8001
-    DETECTOR=mediapipe uvicorn detector_service:app --port 8001
+    python -m uvicorn detector.detector_service:app --port 8001
+
+DETECTOR=scratch uses artifacts/detector/checkpoints/best.pt by default.
 المتطلبات: fastapi uvicorn python-multipart torch opencv-python numpy  (+ mediapipe للبديل)
 """
 import os
 import urllib.request
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import numpy as np
 from fastapi import FastAPI, File, UploadFile, HTTPException
@@ -27,11 +29,17 @@ from fastapi import FastAPI, File, UploadFile, HTTPException
 import crops
 
 DETECTOR = os.environ.get("DETECTOR", "scratch").strip().lower()
-HERE = os.path.dirname(os.path.abspath(__file__))
-CKPT = os.environ.get("DETECTOR_CKPT", os.path.join(HERE, "checkpoints", "best.pt"))
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+CKPT = os.environ.get(
+    "DETECTOR_CKPT",
+    str(PROJECT_ROOT / "artifacts" / "detector" / "checkpoints" / "best.pt"),
+)
 CONF = os.environ.get("DETECTOR_CONF")          # إن لم يُحدَّد نأخذ العتبة المحفوظة في الـ checkpoint
 NMS_IOU = float(os.environ.get("DETECTOR_NMS_IOU", 0.5))
-MP_MODEL = os.environ.get("MEDIAPIPE_MODEL", os.path.join(HERE, "blaze_face_short_range.tflite"))
+MP_MODEL = os.environ.get(
+    "MEDIAPIPE_MODEL",
+    str(PROJECT_ROOT / "artifacts" / "detector" / "blaze_face_short_range.tflite"),
+)
 MP_URL = ("https://storage.googleapis.com/mediapipe-models/face_detector/"
           "blaze_face_short_range/float16/latest/blaze_face_short_range.tflite")
 
@@ -42,7 +50,7 @@ class ScratchBackend:
 
     def __init__(self, ckpt_path):
         import torch
-        import detector_lib as D
+        from detector import detector_lib as D
         self.D = D
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.model, cfg = D.load_detector(ckpt_path, self.device)

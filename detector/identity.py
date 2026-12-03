@@ -21,7 +21,11 @@ import numpy as np
 
 EMB_SIZE = 160                         # حجم الإدخال لـ InceptionResnetV1
 DEFAULT_THRESHOLD = 0.55               # عتبة "غير معروف" المبدئية — يجب ضبطها مع المحتالين (impostors)
-DB_PATH = os.environ.get("STAFF_DB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "staff_db.npz"))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DB_PATH = os.environ.get(
+    "STAFF_DB",
+    os.path.join(PROJECT_ROOT, "data", "identity", "staff_db.npz"),
+)
 
 _model = None
 _device = None

@@ -51,7 +51,7 @@ def make_gif():
     frames[0].save(target, save_all=True, append_images=frames[1:], duration=700, loop=0)
 
 def make_pdf():
-    path = ROOT / "presentation_personne3.pdf"
+    path = ROOT / "docs" / "presentation_personne3.pdf"
     w, h = landscape(A4)
     c = canvas.Canvas(str(path), pagesize=(w, h))
     navy, teal, pale = colors.HexColor("#18324A"), colors.HexColor("#1C8291"), colors.HexColor("#F2F5F7")

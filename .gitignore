@@ -1,1 +1,7 @@
-Surgical dataset.v9-755-images-27-02-2025.yolov8/
+__pycache__/
+*.py[cod]
+data/identity/
+data/head_cover/raw/source/
+data/head_cover/crops/
+data/head_cover/variants/
+data/mask/crops/

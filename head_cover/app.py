@@ -10,7 +10,9 @@ from PIL import Image, UnidentifiedImageError
 MODE = os.getenv("HEAD_COVER_MODE", "mock").lower()
 if MODE not in {"mock", "model"}:
     raise ValueError("HEAD_COVER_MODE doit valoir 'mock' ou 'model'.")
-MODEL_PATH = os.getenv("HEAD_COVER_MODEL", "artifacts/head_cover_B.keras")
+MODEL_PATH = os.getenv(
+    "HEAD_COVER_MODEL", "artifacts/head_cover/models/head_cover_B.keras"
+)
 state: dict[str, Any] = {"model": None, "mode": MODE}
 
 def label_from_score(score_no_cap: float) -> tuple[str, float]:

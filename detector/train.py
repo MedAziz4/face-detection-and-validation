@@ -1,13 +1,11 @@
 # -*- coding: utf-8 -*-
-"""
-train_detector.py  —  الشخص 1
-================================================================
-كل ما يخص تدريب الكاشف: قارئ البيانات (Dataset) + التكبير (augmentation) + التقييم + حلقة التدريب.
-يمكن استيراده من الدفتر (للرسم واختبار الـ overfit)، أو تشغيله كسكريبت في الخلفية:
-    python train_detector.py train_config.json  > outputs/train.log 2>&1 &
-هكذا يبقى الدفتر حرًّا لكتابة identity.py أثناء التدريب (كما تقول الخطة).
+"""Face detector dataset, augmentation, evaluation, and training loop.
 
-ميزات: checkpoint كل N حقبة + last.pt للاستئناف + best.pt حسب mAP@0.5 + سجل history.json.
+Run from the repository root with:
+    python -m detector.train
+
+Checkpoints are saved under artifacts/detector/checkpoints and logs under
+reports/detector.
 """
 import os
 import sys
@@ -20,20 +18,24 @@ import torch
 from torch.utils.data import Dataset, DataLoader
 
 import crops
-import detector_lib as D
+from detector import detector_lib as D
 
 cv2.setNumThreads(0)      # مهم مع DataLoader متعدد العمّال
 
 DEFAULT_CFG = dict(
-    data_dir="data", ckpt_dir="checkpoints", out_dir="outputs",
+    data_dir="data/detector",
+    ckpt_dir="artifacts/detector/checkpoints",
+    out_dir="reports/detector",
     img_size=224, width=32, batch=32, epochs=60, lr=2e-3, wd=5e-4,
     lambda_box=2.0, obj_loss="focal", ckpt_every=5, num_workers=2,
     large_face_px=40, seed=0, resume=True, amp=True,
 )
 
 
-def load_cfg(path="train_config.json"):
+def load_cfg(path=None):
     cfg = dict(DEFAULT_CFG)
+    if path is None:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "train_config.json")
     if path and os.path.exists(path):
         with open(path) as f:
             cfg.update(json.load(f))
@@ -316,4 +318,4 @@ def train(cfg, log=None):
 
 
 if __name__ == "__main__":
-    train(load_cfg(sys.argv[1] if len(sys.argv) > 1 else "train_config.json"))
+    train(load_cfg(sys.argv[1] if len(sys.argv) > 1 else None))

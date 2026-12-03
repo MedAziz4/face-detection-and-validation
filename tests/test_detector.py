@@ -3,7 +3,7 @@
 التشغيل:  python test_detector.py"""
 import numpy as np
 import torch
-import detector_lib as D
+from detector import detector_lib as D
 
 
 def test_iou_known():
