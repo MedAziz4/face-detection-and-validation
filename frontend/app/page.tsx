@@ -6,7 +6,14 @@ import type { ChangeEvent, DragEvent } from "react";
 type Language = "fr" | "en" | "ar";
 type Theme = "light" | "dark";
 type FaceDetection = { box: number[]; score: number };
-type FaceResult = FaceDetection & { label?: "cap" | "no_cap"; confidence?: number; mode?: string };
+type FaceResult = FaceDetection & {
+  capLabel?: "cap" | "no_cap";
+  capConfidence?: number;
+  capMode?: string;
+  maskLabel?: "mask" | "no_mask";
+  maskConfidence?: number;
+  maskMode?: string;
+};
 type DetectResponse = { faces: FaceDetection[]; detector: string; image_size: number[] };
 
 const messages = {
@@ -27,6 +34,36 @@ const zoomLabel: Record<Language, string> = {
   en: "Detected face · zoom",
   ar: "الوجه المكتشف · تكبير",
 };
+
+const classifierLabels = {
+  fr: {
+    mask: "Masque détecté",
+    noMask: "Masque non détecté",
+    maskService: "Masque",
+    capService: "Coiffe",
+    noMaskSummary: "Un masque n’a pas été détecté sur au moins un visage.",
+    bothMissingSummary: "Un masque et/ou une coiffe n’a pas été détecté sur au moins un visage.",
+    unavailable: "Service de classification du masque indisponible sur le port 8002.",
+  },
+  en: {
+    mask: "Mask detected",
+    noMask: "No mask detected",
+    maskService: "Mask",
+    capService: "Cap",
+    noMaskSummary: "A mask was not detected on at least one face.",
+    bothMissingSummary: "A mask and/or cap was not detected on at least one face.",
+    unavailable: "Mask classifier unavailable. Check the service on port 8002.",
+  },
+  ar: {
+    mask: "تم اكتشاف الكمامة",
+    noMask: "لم يتم اكتشاف الكمامة",
+    maskService: "الكمامة",
+    capService: "الغطاء",
+    noMaskSummary: "لم يتم اكتشاف كمامة على وجه واحد على الأقل.",
+    bothMissingSummary: "لم يتم اكتشاف كمامة و/أو غطاء على وجه واحد على الأقل.",
+    unavailable: "خدمة تصنيف الكمامة غير متاحة على المنفذ 8002.",
+  },
+} satisfies Record<Language, Record<string, string>>;
 
 function ShieldMark() {
   return <svg viewBox="0 0 40 40" aria-hidden="true" className="brand-mark"><path d="M20 3.8 33 9v9.5c0 8.3-5.2 14.7-13 18-7.8-3.3-13-9.7-13-18V9l13-5.2Z" fill="currentColor"/><path d="m13.8 20.2 4.1 4.1 8.5-9" fill="none" stroke="white" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
@@ -159,28 +196,53 @@ export default function Home() {
           setFaceZoom(URL.createObjectURL(zoomCrop));
         }
         const crop = await cropHead(bitmap, detection.faces[index].box);
-        const classifyForm = new FormData();
-        classifyForm.append("file", crop, `face-${index + 1}.jpg`);
-        const classifyResponse = await fetch("/api/classify", { method: "POST", body: classifyForm });
-        const prediction = await classifyResponse.json() as { label?: "cap" | "no_cap"; confidence?: number; mode?: string; detail?: string };
-        if (!classifyResponse.ok) throw new Error(prediction.detail ?? t.classifyError);
+        const capForm = new FormData();
+        capForm.append("file", crop, `face-${index + 1}.jpg`);
+        const maskForm = new FormData();
+        maskForm.append("file", crop, `face-${index + 1}.jpg`);
+        const [capResponse, maskResponse] = await Promise.all([
+          fetch("/api/classify", { method: "POST", body: capForm }),
+          fetch("/api/mask-classify", { method: "POST", body: maskForm }),
+        ]);
+        const [capPrediction, maskPrediction] = await Promise.all([
+          capResponse.json() as Promise<{ label?: "cap" | "no_cap"; confidence?: number; mode?: string; detail?: string }>,
+          maskResponse.json() as Promise<{ label?: "mask" | "no_mask"; confidence?: number; mode?: string; detail?: string }>,
+        ]);
+        if (!capResponse.ok) throw new Error(capPrediction.detail ?? t.classifyError);
+        if (!maskResponse.ok) throw new Error(maskPrediction.detail ?? classifierLabels[language].unavailable);
         setFaces((current) => current.map((face, faceIndex) => faceIndex === index
-          ? { ...face, label: prediction.label, confidence: prediction.confidence, mode: prediction.mode }
+          ? {
+            ...face,
+            capLabel: capPrediction.label,
+            capConfidence: capPrediction.confidence,
+            capMode: capPrediction.mode,
+            maskLabel: maskPrediction.label,
+            maskConfidence: maskPrediction.confidence,
+            maskMode: maskPrediction.mode,
+          }
           : face));
       }
       setComplete(true);
     } catch (cause) {
       const detail = cause instanceof Error ? cause.message : t.genericError;
-      setError(detail.includes("port 8001") ? t.noDetector : detail.includes("port 8003") ? t.noClassifier : detail);
+      setError(detail.includes("port 8001")
+        ? t.noDetector
+        : detail.includes("port 8003")
+          ? t.noClassifier
+          : detail.includes("port 8002")
+            ? classifierLabels[language].unavailable
+            : detail);
     } finally {
       bitmap?.close();
       setLoading(false);
     }
   }
 
-  const missingCap = faces.some((face) => face.label === "no_cap");
-  const mockResult = faces.some((face) => face.mode === "mock");
-  const hasClassifiedFace = faces.some((face) => face.label);
+  const missingCap = faces.some((face) => face.capLabel === "no_cap");
+  const missingMask = faces.some((face) => face.maskLabel === "no_mask");
+  const missingClassification = missingCap || missingMask;
+  const mockResult = faces.some((face) => face.capMode === "mock" || face.maskMode === "mock");
+  const hasClassifiedFace = faces.some((face) => face.capLabel || face.maskLabel);
   const statusText = loading ? t.processing : complete ? (faces.length ? t.finished : t.review) : t.waiting;
 
   return (
@@ -210,11 +272,11 @@ export default function Home() {
         </article>
 
         <article className="panel result-panel" aria-live="polite">
-          <div className="panel-heading"><div><span className="step-label">{t.step} 02</span><h2>{t.results}</h2></div><span className={`result-status ${complete ? (missingCap ? "status-review" : "status-done") : loading ? "status-loading" : "status-wait"}`}><span className="status-dot"/>{statusText}</span></div>
+          <div className="panel-heading"><div><span className="step-label">{t.step} 02</span><h2>{t.results}</h2></div><span className={`result-status ${complete ? (missingClassification ? "status-review" : "status-done") : loading ? "status-loading" : "status-wait"}`}><span className="status-dot"/>{statusText}</span></div>
           {!complete && !loading && !faces.length && <div className="result-empty"><div className="medical-emblem"><div className="emblem-ring ring-one"/><div className="emblem-ring ring-two"/><div className="emblem-core"><Icon name="face"/></div><span className="emblem-spark spark-one"/><span className="emblem-spark spark-two"/></div><h3>{t.emptyTitle}</h3><p>{t.emptyCopy}</p><div className="empty-indicators"><span/><span/><span/></div></div>}
           {loading && <div className="medical-loading"><div className="loading-art"><div className="loading-orbit orbit-a"/><div className="loading-orbit orbit-b"/><div className="loading-core"><Icon name={stage === "detecting" ? "face" : "cap"}/></div><span className="loading-beam"/></div><div className="loading-copy"><span className="loading-kicker"><span/>{t.local}</span><h3>{t.medicalTitle}</h3><p>{t.medicalCopy}</p></div><div className="analysis-steps"><div className={`analysis-step ${stage === "detecting" ? "step-current" : "step-complete"}`}><span className="analysis-step-mark">{stage === "detecting" ? <span className="mini-spinner"/> : <Icon name="check"/>}</span><span>{t.detecting}</span></div><span className="analysis-link"/><div className={`analysis-step ${stage === "classifying" ? "step-current" : ""}`}><span className="analysis-step-mark">{stage === "classifying" ? <span className="mini-spinner"/> : <Icon name="cap"/>}</span><span>{t.classifying}</span></div></div><div className="progress-track"><span/></div></div>}
           {complete && faces.length === 0 && <div className="no-face-state"><div className="no-face-icon"><Icon name="face"/></div><h3>{t.noFace}</h3><p>{t.noFaceCopy}</p></div>}
-          {faces.length > 0 && <div className="face-results"><div className="detector-note"><span className="live-dot"/>{t.detector}: <strong>{detector || "—"}</strong>{faces.some((face) => face.mode) && <><span className="note-separator"/>{t.classifier}: <strong>{faces.find((face) => face.mode)?.mode}</strong></>}</div>{faces.map((face, index) => <div className="face-result" key={`${face.box.join("-")}-${index}`}><span className={`face-icon ${face.label === "no_cap" ? "face-icon-review" : ""}`}>{face.label ? <Icon name={face.label === "cap" ? "check" : "face"}/> : <span className="mini-spinner"/>}</span><span className="face-copy"><strong>{t.face} {index + 1}</strong><span>{face.label ? t[face.label === "cap" ? "cap" : "noCap"] : t.verifying}</span></span><span className="confidence">{face.confidence !== undefined ? `${Math.round(face.confidence * 100)}%` : `${Math.round(face.score * 100)}%`}</span></div>)}{complete && hasClassifiedFace && <div className={`summary-banner ${missingCap ? "summary-warning" : "summary-success"}`}><span className="summary-icon">{mockResult ? <SparkleMark/> : <Icon name={missingCap ? "face" : "check"}/>}</span><div><strong>{mockResult ? t.mock : missingCap ? t.needsReview : t.capSummary}</strong><span>{mockResult ? t.mockText : missingCap ? t.noCapSummary : t.capSummaryDetail}</span></div></div>}</div>}
+          {faces.length > 0 && <div className="face-results"><div className="detector-note"><span className="live-dot"/>{t.detector}: <strong>{detector || "—"}</strong>{faces.some((face) => face.capMode) && <><span className="note-separator"/>{classifierLabels[language].capService}: <strong>{faces.find((face) => face.capMode)?.capMode}</strong></>}{faces.some((face) => face.maskMode) && <><span className="note-separator"/>{classifierLabels[language].maskService}: <strong>{faces.find((face) => face.maskMode)?.maskMode}</strong></>}</div>{faces.map((face, index) => <div className="face-result face-result-stack" key={`${face.box.join("-")}-${index}`}><strong className="face-result-title">{t.face} {index + 1}</strong><div className="classification-row"><span>{classifierLabels[language].capService}</span><strong>{face.capLabel ? t[face.capLabel === "cap" ? "cap" : "noCap"] : t.verifying}</strong><span className="confidence">{face.capConfidence !== undefined ? `${Math.round(face.capConfidence * 100)}%` : "—"}</span></div><div className="classification-row"><span>{classifierLabels[language].maskService}</span><strong>{face.maskLabel ? classifierLabels[language][face.maskLabel === "mask" ? "mask" : "noMask"] : t.verifying}</strong><span className="confidence">{face.maskConfidence !== undefined ? `${Math.round(face.maskConfidence * 100)}%` : "—"}</span></div></div>)}{complete && hasClassifiedFace && <div className={`summary-banner ${missingClassification ? "summary-warning" : "summary-success"}`}><span className="summary-icon">{mockResult ? <SparkleMark/> : <Icon name={missingClassification ? "face" : "check"}/>}</span><div><strong>{mockResult ? t.mock : missingClassification ? t.needsReview : `${t.capSummary} · ${classifierLabels[language].mask}`}</strong><span>{mockResult ? t.mockText : missingCap && missingMask ? classifierLabels[language].bothMissingSummary : missingCap ? t.noCapSummary : missingMask ? classifierLabels[language].noMaskSummary : `${t.capSummaryDetail} ${classifierLabels[language].mask}.`}</span></div></div>}</div>}
           <div className="result-disclaimer"><Icon name="shield"/>{t.disclaimer}</div>
         </article>
       </section>
