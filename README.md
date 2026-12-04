@@ -2,6 +2,10 @@
 
 Les livrables sont organisés dans `person1_results/` pour la personne 1 et `person3_work/` pour la partie coiffe de la personne 3. Voir `person3_work/README.md` pour le flux qui relie le détecteur de visages de la personne 1 à la préparation et l'évaluation A/B.
 
+Une interface de démonstration Next.js est disponible dans `frontend/`. Son lancement et le raccordement aux services FastAPI sont décrits dans `frontend/README.md`.
+
+Voir `docs/organisation_projet.md` pour le plan des dossiers. Le code coiffe reste dans `head_cover/`; ses données et livrables sont dans `person3_work/`.
+
 Ce guide explique tes tâches dans le projet d’accès hospitalier, comment installer les dépendances, vérifier l’API avec Swagger et préparer l’expérience de classification des coiffes.
 
 ## 1. Tes responsabilités
@@ -22,7 +26,7 @@ Le détecteur, le module partagé `crops.py` et les crops visage/tête sont la r
 - `tools/prepare_head_crops.py` : fabrique les deux variantes à partir d’un manifeste et du `crops.py` partagé.
 - `mocks/services.py`, `demo.py` et `samples/test_images/` : services simulés et cinq fixtures synthétiques pour tester le flux.
 - `tools/health_check.ps1` : vérifie les quatre services mock.
-- `data/head_cover/raw/manifest_template.csv` : modèle de manifeste.
+- `person3_work/raw/manifest_template.csv` : modèle de manifeste final.
 
 Les fixtures de `samples/test_images/` sont des images graphiques synthétiques. Elles servent à tester les réponses des mocks, **pas** à entraîner ou mesurer un modèle de vision.
 
@@ -133,20 +137,20 @@ Valeurs autorisées pour `label` : `cap` et `no_cap`. Les coordonnées sont `x,y
 Générer les crops (split groupé par personne, partagé entre A et B) :
 
 ```powershell
-python tools/prepare_head_crops.py --manifest data/head_cover/raw/manifest.csv --output data/head_cover/variants --crops-module crops
+python tools/prepare_head_crops.py --manifest person3_work/raw/manifest.csv --output person3_work/variants --crops-module crops --replace
 ```
 
 Entraîner les deux variantes :
 
 ```powershell
-python head_cover/train.py --data data/head_cover/variants --variant A --output artifacts/head_cover_A.keras
-python head_cover/train.py --data data/head_cover/variants --variant B --output artifacts/head_cover_B.keras
+python head_cover/train.py --data person3_work/variants --variant A --output person3_work/models/head_cover_A.keras
+python head_cover/train.py --data person3_work/variants --variant B --output person3_work/models/head_cover_B.keras
 ```
 
 Comparer les modèles sur le test set :
 
 ```powershell
-python head_cover/evaluate.py --data data/head_cover/variants --model-A artifacts/head_cover_A.keras --model-B artifacts/head_cover_B.keras --output reports/framing_ab.json
+python head_cover/evaluate.py --data person3_work/variants --model-A person3_work/models/head_cover_A.keras --model-B person3_work/models/head_cover_B.keras --output person3_work/reports/framing_ab.json
 ```
 
 Le rapport JSON contient les métriques et matrices de confusion. Ne présente aucun score avant la fin de l’entraînement et l’évaluation. Le dataset Roboflow tel quel ne suffit pas à lancer ces commandes : il faut d’abord le préparer comme décrit à la section 3.
@@ -157,7 +161,7 @@ Après avoir entraîné B, lancer l’API en mode modèle :
 
 ```powershell
 $env:HEAD_COVER_MODE = "model"
-$env:HEAD_COVER_MODEL = "artifacts/head_cover_B.keras"
+$env:HEAD_COVER_MODEL = "person3_work/models/head_cover_B.keras"
 python -m uvicorn head_cover.app:app --reload --port 8003
 ```
 
@@ -178,7 +182,7 @@ Puis ouvre [http://127.0.0.1:8003/docs](http://127.0.0.1:8003/docs) et envoie un
 
 - Protocole de collecte : `docs/collecte_donnees.md`
 - Questions de soutenance : `docs/questions_soutenance.md`
-- Manifeste vide : `data/head_cover/raw/manifest_template.csv`
+- Manifeste : `person3_work/raw/manifest_template.csv`
 - Service : `head_cover/app.py`
 - Entraînement : `head_cover/train.py`
 - Évaluation : `head_cover/evaluate.py`

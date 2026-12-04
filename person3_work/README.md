@@ -10,6 +10,7 @@ Ce dossier contient les données d'entrée et les livrables de la partie coiffe.
 - `variants/` : crops A et B générés avec le split commun.
 - `models/` : modèles entraînés A et B.
 - `reports/` : évaluation, split et résultats.
+- `notebooks/head_cover_B_224_colab.ipynb` : notebook Colab complet pour réentraîner et évaluer le modèle B en 224×224.
 
 ## Lien avec la personne 1
 
@@ -19,8 +20,8 @@ Le détecteur de la personne 1 fournit les boîtes de visage. Le petit outil `to
 
 ## Étapes
 
-1. Mets les images consenties dans `raw/images/`, sans noms de personnes dans les fichiers.
-2. Copie `raw/labels_template.csv` en `raw/labels.csv`, puis indique pour chaque image `path`, `label` et `subject_id`. Garde le même identifiant anonyme pour une même personne, avec et sans coiffe.
+1. Les 300 images du dataset Roboflow sont dans `raw/images/`; elles ne contiennent pas d'identifiants de personnes.
+2. `raw/labels.csv` contient déjà les 300 chemins et des classes suggérées depuis les annotations YOLO (`2 → cap`, `10 → no_cap`). Vérifie les classes et remplis `subject_id` avec le même identifiant anonyme pour la même personne. Remplis `face_index` uniquement quand une image contient plusieurs visages et que tu as choisi lequel annoter. Le CSV ne peut pas encore être utilisé tant que les `subject_id` sont vides.
 3. Lance le service du détecteur de la personne 1 sur le port 8001, puis crée le manifeste :
 
    ```powershell
@@ -30,7 +31,7 @@ Le détecteur de la personne 1 fournit les boîtes de visage. Le petit outil `to
 4. Vérifie les lignes de `manifest.csv`, puis prépare A et B :
 
    ```powershell
-   python tools/prepare_head_crops.py --manifest person3_work/raw/manifest.csv --output person3_work/variants --crops-module crops
+   python tools/prepare_head_crops.py --manifest person3_work/raw/manifest.csv --output person3_work/variants --crops-module crops --replace
    ```
 
 5. Entraîne et compare les deux variantes :
