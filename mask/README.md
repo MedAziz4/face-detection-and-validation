@@ -48,8 +48,9 @@ the supplied splits.
 
 ## Retrain with the Surgical YOLO dataset
 
-The repository includes
-`Surgical dataset.v9-755-images-27-02-2025.yolov8`. Prepare the YOLO class 5
+For Google Colab, place the
+`Surgical dataset.v9-755-images-27-02-2025.yolov8` folder in the root of your
+Google Drive My Drive. The notebook mounts Drive and reads YOLO class 5
 `Surgical Mask` boxes as `mask` and class 8 `no-facial-gear` boxes as `no_mask`:
 
 ```powershell
@@ -58,10 +59,11 @@ python tools/prepare_surgical_mask_crops.py `
   --output mask_data/surgical_mask_crops
 ```
 
-The preparation step preserves the dataset's `train`, `valid`, and `test` splits
-and writes validation data under `validation/`. Open
-`colab_mask_retrain.ipynb` in Google Colab to train and evaluate the MobileNetV2
-classifier on GPU and download the resulting `.keras` model.
+The preparation step uses eligible annotations from all three source splits,
+then creates fresh 80/10/10 train/validation/test splits grouped by source image.
+This keeps crops from the same image together while retaining a held-out test
+set. Open `colab_mask_retrain.ipynb` in Google Colab to train and evaluate the
+MobileNetV2 classifier on GPU and download the resulting `.keras` model.
 
 ## Train and evaluate
 
