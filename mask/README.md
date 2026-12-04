@@ -46,6 +46,23 @@ This script crops only recognized mask labels and ignores generic face-detection
 labels. It rejects missing images, empty classes, and source-image overlap between
 the supplied splits.
 
+## Retrain with the Surgical YOLO dataset
+
+The repository includes
+`Surgical dataset.v9-755-images-27-02-2025.yolov8`. Prepare the YOLO class 5
+`Surgical Mask` boxes as `mask` and class 8 `no-facial-gear` boxes as `no_mask`:
+
+```powershell
+python tools/prepare_surgical_mask_crops.py `
+  --dataset "Surgical dataset.v9-755-images-27-02-2025.yolov8" `
+  --output mask_data/surgical_mask_crops
+```
+
+The preparation step preserves the dataset's `train`, `valid`, and `test` splits
+and writes validation data under `validation/`. Open
+`colab_mask_retrain.ipynb` in Google Colab to train and evaluate the MobileNetV2
+classifier on GPU and download the resulting `.keras` model.
+
 ## Train and evaluate
 
 Run these commands in the repository or a Colab copy with project dependencies
