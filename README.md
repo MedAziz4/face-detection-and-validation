@@ -1,58 +1,72 @@
-# Guide de travail — Personne 3
+# SurgiGuard — analyse du visage et de la coiffe chirurgicale
 
-Les livrables sont organisés dans `person1_results/` pour la personne 1 et `person3_work/` pour la partie coiffe de la personne 3. Voir `person3_work/README.md` pour le flux qui relie le détecteur de visages de la personne 1 à la préparation et l'évaluation A/B.
+SurgiGuard est un prototype de vision par ordinateur qui relie deux composants :
 
-Une interface de démonstration Next.js est disponible dans `frontend/`. Son lancement et le raccordement aux services FastAPI sont décrits dans `frontend/README.md`.
+1. **Personne 1** détecte et encadre les visages dans une image.
+2. **Personne 3** classe chaque crop de tête en `cap` ou `no_cap`.
 
-Voir `docs/organisation_projet.md` pour le plan des dossiers. Le code coiffe reste dans `head_cover/`; ses données et livrables sont dans `person3_work/`.
+Une interface Next.js permet d’importer une image, de voir les cadres renvoyés par le détecteur et de consulter la classification. Le projet contient aussi des APIs FastAPI, des outils de préparation des crops, des modèles et un flux de démonstration mock.
 
-Ce guide explique tes tâches dans le projet d’accès hospitalier, comment installer les dépendances, vérifier l’API avec Swagger et préparer l’expérience de classification des coiffes.
+> **Limite d’usage :** ce projet est un démonstrateur de recherche. Il ne remplace pas le contrôle d’un professionnel de santé et ne doit pas servir seul à prendre une décision clinique.
 
-## 1. Tes responsabilités
-
-Tu es responsable de la partie **coiffe** et de la démonstration :
-
-1. Le service `head_cover` qui classe une image recadrée en `cap` ou `no_cap`.
-2. L’expérience A/B : **A = crop visage serré**, **B = crop tête étendu**. Les deux variantes doivent utiliser les mêmes images et le même split par personne.
-3. L’évaluation : accuracy, précision/rappel/F1 par classe et matrices de confusion. Le rappel de la classe `cap` est particulièrement utile pour la comparaison.
-4. La démo de bout en bout, les cinq cas de test, les diapositives sur la coiffe et l’expérience A/B, et une vidéo de secours si le temps le permet.
-
-Le détecteur, le module partagé `crops.py` et les crops visage/tête sont la responsabilité de la personne 1. Le gateway et le service masque sont la responsabilité de la personne 2. Il faut se mettre d’accord avec eux sur les formats avant de brancher les vrais modèles.
-
-## 2. Ce qui est déjà dans ce dépôt
-
-- `head_cover/app.py` : API FastAPI de classification, mock par défaut ; mode modèle optionnel.
-- `head_cover/train.py` et `head_cover/evaluate.py` : entraînement MobileNetV2 et comparaison A/B.
-- `tools/prepare_head_crops.py` : fabrique les deux variantes à partir d’un manifeste et du `crops.py` partagé.
-- `mocks/services.py`, `demo.py` et `samples/test_images/` : services simulés et cinq fixtures synthétiques pour tester le flux.
-- `tools/health_check.ps1` : vérifie les quatre services mock.
-- `person3_work/raw/manifest_template.csv` : modèle de manifeste final.
-
-Les fixtures de `samples/test_images/` sont des images graphiques synthétiques. Elles servent à tester les réponses des mocks, **pas** à entraîner ou mesurer un modèle de vision.
-
-## 3. Dataset Roboflow présent dans le projet
-
-Le dossier actuellement présent est :
+## Architecture
 
 ```text
-Surgical dataset.v9-755-images-27-02-2025.yolov8/
+projet_computer_vision/
+├── frontend/                 Interface Next.js, français/anglais/arabe
+│   └── app/api/              Routes serveur qui relaient les images aux APIs
+├── person1_results/          Détecteur de visages et livrables de la personne 1
+│   ├── detector_service.py   API FastAPI du détecteur, port 8001
+│   ├── detector_lib.py       Modèle scratch et inférence
+│   ├── checkpoints/best.pt   Checkpoint du détecteur
+│   └── crops.py              Géométrie de recadrage partagée
+├── head_cover/               Service et code de classification de la personne 3
+│   ├── app.py                API FastAPI, /health et /predict, port 8003
+│   ├── train.py              Entraînement d’une variante A ou B
+│   └── evaluate.py           Évaluation comparative A/B
+├── person3_work/             Données, modèles et rapports de la partie coiffe
+│   ├── raw/                  Images et fichiers CSV de préparation
+│   ├── variants/             Crops A/B répartis en train/validation/test
+│   ├── models/               Modèles Keras entraînés
+│   ├── reports/              Métriques, contacts et résultats
+│   └── notebooks/            Notebook Colab pour réentraîner B en 224×224
+├── tools/                    Création de manifeste et préparation de crops
+├── mocks/                    Services simulés pour tester l’intégration
+├── samples/                  Images de démonstration pour les mocks
+├── tests/                    Tests Python
+├── crops.py                  Copie partagée du module de crops
+├── demo.py                   Démonstration du flux mock
+├── requirements.txt          Dépendances Python principales
+└── requirements-media.txt    Dépendances optionnelles pour les médias
 ```
 
-Il contient `train/`, `valid/`, `test/`, des images et annotations YOLOv8 ainsi qu’un `data.yaml`. Les classes déclarées sont `Surgical Cap` et `no-surgical-cap`, mais aussi dix autres classes. La version indique 755 images et la licence CC BY 4.0 ; conserve l’attribution Roboflow dans les livrables.
+### Flux de l’application
 
-**Attention : ce dataset n’est pas directement prêt pour les scripts A/B de ce dépôt.** `train.py` attend des images déjà recadrées dans des dossiers `cap` et `no_cap`. `prepare_head_crops.py` attend un manifeste `path,label,subject_id,x,y,w,h` avec des boîtes de visage et le module `crops.py`. Le dataset exporté fournit des boîtes d’objets YOLO, pas le manifeste visage requis. Les labels « personne avec coiffe » et « absence de coiffe » doivent être inspectés et convertis correctement ; ne renomme pas simplement toutes les classes sans vérifier leurs annotations.
+```text
+Navigateur
+   │ image
+   ▼
+Next.js : /api/detect ──► Personne 1 : POST /detect (8001)
+   │                         renvoie les boîtes [x, y, largeur, hauteur]
+   │ crop de tête préparé dans le navigateur
+   ▼
+Next.js : /api/classify ─► Personne 3 : POST /predict (8003)
+                             renvoie cap/no_cap et confidence
+```
 
-Avant l’entraînement A/B, il faut donc :
+Le détecteur doit être lancé avec le modèle `scratch` pour que les boîtes viennent du checkpoint de la personne 1. Le service de coiffe peut fonctionner en mode `mock` ou `model`.
 
-1. Inspecter `data.yaml` et quelques annotations YOLO sur les images.
-2. Confirmer avec la personne 1 si son `crops.py` peut être utilisé et obtenir des boîtes visage adaptées.
-3. Construire un manifeste avec les classes `cap` / `no_cap`, un `subject_id` cohérent et une boîte visage pour chaque image.
-4. Vérifier que chaque partition train/validation/test contient les deux classes et plusieurs personnes.
-5. Générer les crops A/B, puis regarder quelques crops pour vérifier que la coiffe n’est pas coupée.
+## Éléments nécessaires
 
-Sans `crops.py` et boîtes visage, tu peux tester Swagger et les mocks, mais tu ne peux pas encore produire une comparaison A/B conforme à l’énoncé.
+- Windows avec PowerShell, ou un environnement Linux/macOS équivalent.
+- Python et Node.js. L’interface Next.js demande Node.js 20.9 ou plus récent.
+- Le checkpoint du détecteur : `person1_results/checkpoints/best.pt`.
+- Le modèle de coiffe : par exemple `person3_work/models/head_cover_B.keras` ou `head_cover_B_224.keras`.
+- Des données préparées en crops pour entraîner une variante A/B.
 
-## 4. Installation sous Windows (PowerShell)
+Les modèles entraînés et les images de données ne sont pas automatiquement récupérés par Git s’ils ne sont pas inclus dans le dépôt. Vérifie leur présence avant de démarrer les services.
+
+## Installation Windows
 
 Ouvre PowerShell dans le dossier du projet :
 
@@ -62,128 +76,188 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+pip install torch
 ```
 
-Si PowerShell bloque l’activation, tu peux lancer les commandes d’installation avec le Python du venv sans l’activer :
+Si PowerShell bloque l’activation de l’environnement, utilise directement son Python :
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\pip.exe install -r requirements.txt
+.\.venv\Scripts\pip.exe install torch
 ```
 
-Les mocks et Swagger n’ont pas besoin de TensorFlow. Pour installer seulement le nécessaire aux tests mock (par exemple si TensorFlow pose un problème de DLL sous Windows) :
+Pour l’accélération GPU de PyTorch, installe la version correspondant à ta carte et à ta configuration depuis le sélecteur officiel PyTorch. TensorFlow sous Windows natif peut fonctionner sur CPU; le notebook Colab du projet est prévu pour entraîner le modèle de coiffe sur GPU.
+
+## Lancer l’application complète avec les vrais modèles
+
+Garde **trois fenêtres PowerShell** ouvertes : une pour chaque API et une pour Next.js. Dans chaque fenêtre, les commandes suivantes restent actives jusqu’à `Ctrl+C`.
+
+### 1. Détecteur de visages — personne 1
 
 ```powershell
-pip install fastapi python-multipart "uvicorn[standard]" requests Pillow numpy
+cd C:\Users\MSI\Desktop\projet_computer_vision\person1_results
+$env:DETECTOR = "scratch"
+$env:DETECTOR_CKPT = "checkpoints\best.pt"
+python -m uvicorn detector_service:app --host 127.0.0.1 --port 8001
 ```
 
-L’entraînement du vrai modèle requiert TensorFlow. Si son import échoue sous Windows, utilise Google Colab ou un environnement TensorFlow compatible ; le problème TensorFlow ne bloque pas les tests mock.
-
-## 5. Tester le flux mock complet
-
-La commande la plus simple démarre les quatre services mock, vérifie leur disponibilité, lance la démo sur cinq images, puis arrête les services :
+### 2. Classificateur de coiffe — personne 3
 
 ```powershell
+cd C:\Users\MSI\Desktop\projet_computer_vision
+$env:HEAD_COVER_MODE = "model"
+$env:HEAD_COVER_MODEL = "C:\Users\MSI\Desktop\projet_computer_vision\person3_work\models\head_cover_B.keras"
+python -m uvicorn head_cover.app:app --host 127.0.0.1 --port 8003
+```
+
+Si ton modèle s’appelle `head_cover_B_224.keras`, remplace le chemin de `HEAD_COVER_MODEL` par celui de ce fichier.
+
+### 3. Interface Next.js
+
+```powershell
+cd C:\Users\MSI\Desktop\projet_computer_vision\frontend
+npm install
+npm run dev
+```
+
+Ouvre [http://localhost:3000](http://localhost:3000), importe une image et lance l’analyse. L’interface est disponible en français, anglais et arabe, avec un thème clair ou sombre. Les URLs des deux APIs peuvent être redéfinies dans `frontend/.env.local` à partir de `frontend/.env.example`.
+
+### Vérifier que les APIs répondent
+
+Dans une quatrième fenêtre PowerShell :
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8001/health
+Invoke-RestMethod http://127.0.0.1:8003/health
+```
+
+Pour le service coiffe, le health check affiche notamment `mode`, `image_size` et `preprocessing`. En mode modèle, vérifie que `mode` vaut `model`. L’API adapte la taille d’entrée à celle attendue par le modèle et évite de répéter le prétraitement lorsque celui-ci est déjà intégré au modèle.
+
+Les pages Swagger sont également disponibles ici :
+
+- Détecteur : [http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs)
+- Coiffe : [http://127.0.0.1:8003/docs](http://127.0.0.1:8003/docs)
+
+## Mode mock et démonstration simulée
+
+Pour tester l’interface sans charger un modèle de coiffe, démarre le service de la personne 3 ainsi :
+
+```powershell
+cd C:\Users\MSI\Desktop\projet_computer_vision
+$env:HEAD_COVER_MODE = "mock"
+python -m uvicorn head_cover.app:app --host 127.0.0.1 --port 8003
+```
+
+Le mock renvoie toujours `cap` avec une confiance de `0.5`. Il confirme seulement que le flux HTTP fonctionne; ce n’est **pas** une prédiction du vrai modèle.
+
+Le dépôt contient aussi une démo des quatre services mock (détection, masque, coiffe et gateway) :
+
+```powershell
+cd C:\Users\MSI\Desktop\projet_computer_vision
 python tools/run_mock_demo.py
 ```
 
-Résultats attendus : les cinq scénarios sont affichés (conforme, sans masque, sans coiffe, identité inconnue, aucun visage). Ils confirment uniquement le fonctionnement du **flux simulé**.
+Cette démonstration est indépendante de la page Next.js et n’évalue pas la précision des modèles réels.
 
-Autre option : démarrer les quatre services dans quatre fenêtres PowerShell différentes, depuis le dossier projet :
+## Données et entraînement de la coiffe
 
-```powershell
-python -m uvicorn mocks.services:detect_app --port 8001
-python -m uvicorn mocks.services:mask_app --port 8002
-python -m uvicorn mocks.services:head_app --port 8003
-python -m uvicorn mocks.services:gateway_app --port 8004
+### Structure attendue pour l’entraînement
+
+Le script d’entraînement lit les images par dossiers de classe. Pour la variante B, il faut cette structure :
+
+```text
+person3_work/variants/variant_B/
+├── train/
+│   ├── cap/
+│   └── no_cap/
+├── validation/
+│   ├── cap/
+│   └── no_cap/
+└── test/
+    ├── cap/
+    └── no_cap/
 ```
 
-Dans une cinquième fenêtre, vérifier les services et lancer la démo :
+La variante A a la même structure sous `variant_A/`. Toutes les images d’une même personne doivent rester dans une seule partition pour éviter que des images presque identiques se retrouvent à la fois dans l’entraînement et le test.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools/health_check.ps1
-python demo.py
-```
+### Préparation des crops A/B
 
-Pour arrêter les services lancés manuellement, fais `Ctrl+C` dans chaque fenêtre.
+Le dataset Roboflow présent à la racine contient des annotations YOLO d’objets. Il n’est pas directement au format attendu par le classificateur et ne fournit pas les identifiants de personnes requis pour un split par sujet.
 
-## 6. Tester la coiffe avec Swagger
-
-Pour isoler le service de la personne 3, démarre-le en mode mock :
-
-```powershell
-$env:HEAD_COVER_MODE = "mock"
-python -m uvicorn head_cover.app:app --reload --port 8003
-```
-
-Ouvre [http://127.0.0.1:8003/docs](http://127.0.0.1:8003/docs).
-
-1. Ouvre `GET /health`, clique **Try it out**, puis **Execute**. Le résultat doit indiquer `mode: mock`.
-2. Ouvre `POST /predict`, clique **Try it out**, choisis une image dans `file`, puis **Execute**. La réponse mock attendue est `label: cap`, `confidence: 0.5`.
-3. Une erreur `invalid_image` indique que le fichier choisi n’est pas une image lisible.
-
-Cette vérification confirme le contrat HTTP et l’import du service. **Elle ne vérifie pas le dataset ni la qualité de classification**, car le mode par défaut simule la prédiction.
-
-## 7. Entraîner et comparer les vraies variantes A/B
-
-À faire seulement après avoir obtenu `crops.py`, les boîtes visage et un manifeste valide. Le CSV doit avoir ces colonnes :
+Le manifeste doit fournir les colonnes suivantes :
 
 ```text
 path,label,subject_id,x,y,w,h
 ```
 
-Valeurs autorisées pour `label` : `cap` et `no_cap`. Les coordonnées sont `x,y,w,h` en pixels, avec origine en haut à gauche. Les chemins relatifs du manifeste sont résolus depuis le dossier du manifeste.
+Les labels sont `cap` et `no_cap`; `x,y,w,h` sont les coordonnées de la boîte visage en pixels. Avant de générer les crops, il faut vérifier les annotations, renseigner les identifiants anonymes cohérents des personnes et corriger les images ambiguës. Le détecteur trouve les visages, mais ne peut pas attribuer les classes de coiffe ni déterminer l’identité des personnes.
 
-Générer les crops (split groupé par personne, partagé entre A et B) :
+Depuis la racine du projet, après avoir complété et vérifié le CSV :
 
 ```powershell
+python tools/build_manifest_from_detector.py --input person3_work/raw/labels.csv --output person3_work/raw/manifest.csv
 python tools/prepare_head_crops.py --manifest person3_work/raw/manifest.csv --output person3_work/variants --crops-module crops --replace
 ```
 
-Entraîner les deux variantes :
+La première commande nécessite que l’API de la personne 1 tourne sur le port 8001. Vérifie visuellement les crops générés avant l’entraînement.
 
-```powershell
-python head_cover/train.py --data person3_work/variants --variant A --output person3_work/models/head_cover_A.keras
-python head_cover/train.py --data person3_work/variants --variant B --output person3_work/models/head_cover_B.keras
+### Réentraîner sur Google Colab en 224×224
+
+Le notebook complet est `person3_work/notebooks/head_cover_B_224_colab.ipynb`. Il se connecte à Drive, contrôle les partitions, entraîne B avec MobileNetV2, évalue le test set et sauvegarde le modèle ainsi que le rapport de métriques.
+
+Dans Google Drive, place les données à l’emplacement attendu par défaut :
+
+```text
+MyDrive/SurgiGuard/variants/variant_B/{train,validation,test}/{cap,no_cap}/
 ```
 
-Comparer les modèles sur le test set :
+Ouvre le notebook dans Colab, choisis un runtime GPU si disponible, connecte Google Drive et exécute les cellules dans l’ordre. Les fichiers produits sont :
 
-```powershell
-python head_cover/evaluate.py --data person3_work/variants --model-A person3_work/models/head_cover_A.keras --model-B person3_work/models/head_cover_B.keras --output person3_work/reports/framing_ab.json
+```text
+MyDrive/SurgiGuard/head_cover_B_224.keras
+MyDrive/SurgiGuard/head_cover_B_224_metrics.json
 ```
 
-Le rapport JSON contient les métriques et matrices de confusion. Ne présente aucun score avant la fin de l’entraînement et l’évaluation. Le dataset Roboflow tel quel ne suffit pas à lancer ces commandes : il faut d’abord le préparer comme décrit à la section 3.
+Télécharge le `.keras` depuis Drive vers `person3_work/models/` sur le PC, puis indique son chemin dans `HEAD_COVER_MODEL` avant de relancer l’API.
 
-## 8. Lancer le service avec un modèle entraîné
+La résolution 224×224 ne garantit pas à elle seule une meilleure précision. Consulte les métriques du test et vérifie la qualité des labels, le cadrage des crops et le nombre d’images par classe.
 
-Après avoir entraîné B, lancer l’API en mode modèle :
+## Endpoints
+
+| Service | Méthode et chemin | Fonction |
+| --- | --- | --- |
+| Personne 1, port 8001 | `GET /health` | État et nom du détecteur |
+| Personne 1, port 8001 | `POST /detect` | Détecte et renvoie les boîtes de visage |
+| Personne 3, port 8003 | `GET /health` | Mode, taille d’entrée et prétraitement |
+| Personne 3, port 8003 | `POST /predict` | Classe un crop en `cap` ou `no_cap` |
+
+Le score sigmoid de la coiffe représente `no_cap`; le seuil actuel est `0.5`. `cap` signifie que le modèle prédit une coiffe, `no_cap` qu’il n’en détecte pas. Une confiance élevée ne remplace pas une vérification humaine.
+
+## Tests et vérifications
+
+Pour lancer les tests Python présents dans le dépôt :
 
 ```powershell
-$env:HEAD_COVER_MODE = "model"
-$env:HEAD_COVER_MODEL = "person3_work/models/head_cover_B.keras"
-python -m uvicorn head_cover.app:app --reload --port 8003
+cd C:\Users\MSI\Desktop\projet_computer_vision
+python -m pip install pytest
+python -m pytest
 ```
 
-Puis ouvre [http://127.0.0.1:8003/docs](http://127.0.0.1:8003/docs) et envoie un **crop déjà préparé en RGB** à `POST /predict`. Le service ne recadre pas l’image reçue.
+Pour vérifier la compilation de l’interface :
 
-## 9. Liste de contrôle pour ta livraison
+```powershell
+cd C:\Users\MSI\Desktop\projet_computer_vision\frontend
+npm run build
+```
 
-- [ ] Contrat `/health` et `/predict` vérifié dans Swagger.
-- [ ] Mode mock clairement identifié comme simulation.
-- [ ] Dataset inspecté et conversion des annotations documentée.
-- [ ] `crops.py` partagé reçu de la personne 1 ; crops A/B inspectés visuellement.
-- [ ] Split sans fuite par personne, commun à A et B.
-- [ ] Deux modèles entraînés et métriques testées enregistrées, ou blocages et limites expliqués honnêtement.
-- [ ] Service configuré avec la variante retenue, sans remplacer des résultats manquants par des résultats mock.
-- [ ] Démo, diapositives coiffe/A-B et vidéo de secours préparées si le temps le permet.
+Un test des mocks, une compilation Next.js ou une réponse `200` des APIs ne prouvent pas que le modèle réel est précis. Pour évaluer la classification, utilise des images annotées indépendantes dans la partition test.
 
-## 10. Fichiers utiles
+## Modèles et artefacts
 
-- Protocole de collecte : `docs/collecte_donnees.md`
-- Questions de soutenance : `docs/questions_soutenance.md`
-- Manifeste : `person3_work/raw/manifest_template.csv`
-- Service : `head_cover/app.py`
-- Entraînement : `head_cover/train.py`
-- Évaluation : `head_cover/evaluate.py`
-- Dataset local : `Surgical dataset.v9-755-images-27-02-2025.yolov8/`
+- Détecteur personne 1 : `person1_results/checkpoints/best.pt`.
+- Classificateur de coiffe : `person3_work/models/head_cover_B.keras` ou le modèle Colab `head_cover_B_224.keras`.
+- Métriques et captures : `person1_results/outputs/` et `person3_work/reports/`.
+- Documentation par composant : `person1_results/README.md`, `person3_work/README.md`, `frontend/README.md`.
+
+Les fichiers de données peuvent être volumineux et soumis à des conditions de licence. Le dataset Roboflow doit conserver son attribution CC BY 4.0; ne publie pas d’images ou de modèles si leur licence ou leur autorisation ne le permet pas.
