@@ -15,7 +15,7 @@ CLASS_NAMES = ("mask", "no_mask")
 SOURCE_CLASS = {5: "mask", 8: "no_mask"}
 SOURCE_SPLITS = ("train", "valid", "test")
 OUTPUT_SPLITS = ("train", "validation", "test")
-SPLIT_RATIOS = (("train", 0.8), ("validation", 0.1), ("test", 0.1))
+SPLIT_RATIOS = (("train", 0.7), ("validation", 0.15), ("test", 0.15))
 SEED = 37
 
 

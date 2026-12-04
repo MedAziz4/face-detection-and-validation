@@ -60,10 +60,11 @@ python tools/prepare_surgical_mask_crops.py `
 ```
 
 The preparation step uses eligible annotations from all three source splits,
-then creates fresh 80/10/10 train/validation/test splits grouped by source image.
-This keeps crops from the same image together while retaining a held-out test
-set. Open `colab_mask_retrain.ipynb` in Google Colab to train and evaluate the
-MobileNetV2 classifier on GPU and download the resulting `.keras` model.
+then creates fresh 70/15/15 train/validation/test splits grouped by source image.
+This keeps crops from the same image together while reserving larger validation
+and test sets. Open `colab_mask_retrain.ipynb` in Google Colab to train and
+evaluate the MobileNetV2 classifier on GPU and download the resulting `.keras`
+model.
 
 ## Train and evaluate
 
