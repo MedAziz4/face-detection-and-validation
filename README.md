@@ -53,7 +53,7 @@ Navigateur
 Next.js : /api/detect ──► Personne 1 : POST /detect (8001)
    │                         renvoie les boîtes [x, y, largeur, hauteur]
    │ crop de visage préparé dans le navigateur
-   ├── crop de visage ─────► Next.js : /api/classify ─────► Personne 3 (8003)
+   ├── crop de tête ───────► Next.js : /api/classify ─────► Personne 3 (8003)
    │                                                          cap/no_cap
    └── crop de visage ─────► Next.js : /api/mask-classify ─► Mask (8002)
                                                               mask/no_mask
@@ -85,7 +85,7 @@ Le modèle local `artifacts/mask/mask_classifier.keras` est utilisé s’il est 
 
 ## Tester les backends avec la caméra dans Colab
 
-Pour tester les modèles sans l’interface web, ouvre `colab_backend_camera_test.ipynb` dans Colab et exécute les cellules dans l’ordre. Le notebook démarre seulement les trois APIs, demande l’accès à la caméra Chrome, puis envoie chaque crop de visage au classificateur mask/no_mask et au classificateur cap/no_cap. Le modèle de masque est téléversé directement dans le runtime si absent du dépôt. Aucun montage Drive, tunnel public ni mode mock n’est utilisé.
+Pour tester les modèles sans l’interface web, ouvre `colab_backend_camera_test.ipynb` dans Colab et exécute les cellules dans l’ordre. Le notebook démarre seulement les trois APIs, demande l’accès à la caméra Chrome, puis envoie `face_crop` au classificateur mask/no_mask et `head_crop` au classificateur cap/no_cap, avec les mêmes géométries que celles utilisées pour préparer les données. Le modèle de masque est téléversé directement dans le runtime si absent du dépôt. Aucun montage Drive, tunnel public ni mode mock n’est utilisé.
 
 ## Installation Windows
 

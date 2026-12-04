@@ -73,12 +73,15 @@ function SparkleMark() {
   return <svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="none"><path d="M12 2.5 14.4 9.6 21.5 12l-7.1 2.4L12 21.5l-2.4-7.1L2.5 12l7.1-2.4L12 2.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8L19 2Z" fill="currentColor"/></svg>;
 }
 
-function cropHead(bitmap: ImageBitmap, box: number[], includeCap = false) {
+function cropRegion(
+  bitmap: ImageBitmap,
+  box: number[],
+  sidePadding: number,
+  topPadding: number,
+  bottomPadding: number,
+) {
   const [x, y, width, height] = box;
   const clamp = (value: number, max: number) => Math.min(Math.max(value, 0), max);
-  const sidePadding = includeCap ? 0.2 : 0.1;
-  const topPadding = includeCap ? 1.0 : 0.4;
-  const bottomPadding = includeCap ? 1.15 : 1.0;
   const x0 = Math.floor(clamp(x - sidePadding * width, bitmap.width - 1));
   const y0 = Math.floor(clamp(y - topPadding * height, bitmap.height - 1));
   const x1 = Math.max(x0 + 1, Math.ceil(clamp(x + (1 + sidePadding) * width, bitmap.width)));
@@ -192,14 +195,15 @@ export default function Home() {
       setStage("classifying");
       for (let index = 0; index < detection.faces.length; index += 1) {
         if (index === 0) {
-          const zoomCrop = await cropHead(bitmap, detection.faces[index].box, true);
+          const zoomCrop = await cropRegion(bitmap, detection.faces[index].box, 0.2, 1.0, 1.15);
           setFaceZoom(URL.createObjectURL(zoomCrop));
         }
-        const crop = await cropHead(bitmap, detection.faces[index].box);
+        const faceCrop = await cropRegion(bitmap, detection.faces[index].box, 0.1, 0.1, 0.1);
+        const headCrop = await cropRegion(bitmap, detection.faces[index].box, 0.1, 0.4, 0);
         const capForm = new FormData();
-        capForm.append("file", crop, `face-${index + 1}.jpg`);
+        capForm.append("file", headCrop, `head-${index + 1}.jpg`);
         const maskForm = new FormData();
-        maskForm.append("file", crop, `face-${index + 1}.jpg`);
+        maskForm.append("file", faceCrop, `face-${index + 1}.jpg`);
         const [capResponse, maskResponse] = await Promise.all([
           fetch("/api/classify", { method: "POST", body: capForm }),
           fetch("/api/mask-classify", { method: "POST", body: maskForm }),
