@@ -81,7 +81,11 @@ Ouvre `colab_full_ui.ipynb` dans Colab, sélectionne un runtime GPU puis exécut
 - lance Next.js sur le port 3000 ;
 - crée un tunnel Cloudflare temporaire vers l’interface.
 
-Le modèle local `artifacts/mask/mask_classifier.keras` est utilisé s’il est inclus dans le dépôt cloné. Sinon, le notebook utilise le modèle de `MyDrive/mask_runs/` ou propose de téléverser un `.keras` depuis ton ordinateur vers Drive. Il démarre ensuite le détecteur réel, le modèle réel de coiffe et le modèle réel de masque; les prédictions mask/no_mask et cap/no_cap s’affichent ensemble pour chaque visage. Le tunnel Cloudflare fournit une URL publique temporaire : n’envoie que des images que tu es autorisé à traiter et évite les photos identifiables si les règles de consentement ne le permettent pas.
+Le modèle local `artifacts/mask/mask_classifier.keras` est utilisé s’il est inclus dans le dépôt cloné. Sinon, le notebook propose de téléverser le `.keras` depuis ton ordinateur dans le runtime Colab. Le fichier téléversé disparaît lorsque le runtime est réinitialisé; il faudra le téléverser à nouveau. Le notebook démarre ensuite le détecteur réel, le modèle réel de coiffe et le modèle réel de masque; les prédictions mask/no_mask et cap/no_cap s’affichent ensemble pour chaque visage. Le tunnel Cloudflare fournit une URL publique temporaire : n’envoie que des images que tu es autorisé à traiter et évite les photos identifiables si les règles de consentement ne le permettent pas.
+
+## Tester les backends avec la caméra dans Colab
+
+Pour tester les modèles sans l’interface web, ouvre `colab_backend_camera_test.ipynb` dans Colab et exécute les cellules dans l’ordre. Le notebook démarre seulement les trois APIs, demande l’accès à la caméra Chrome, puis envoie chaque crop de visage au classificateur mask/no_mask et au classificateur cap/no_cap. Le modèle de masque est téléversé directement dans le runtime si absent du dépôt. Aucun montage Drive, tunnel public ni mode mock n’est utilisé.
 
 ## Installation Windows
 
