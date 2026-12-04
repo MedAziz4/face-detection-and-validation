@@ -77,8 +77,9 @@ python mask\evaluate.py --model artifacts\mask\mask_classifier.keras --test data
 ```
 
 The model's sigmoid output is `P(no_mask)`; a score greater than `0.5` selects
-`no_mask`. Evaluation reports per-class precision, recall, F1, accuracy, and the
-confusion matrix. Do not report test metrics unless a held-out `test/` set exists.
+`no_mask`. Evaluation reports test binary cross-entropy loss, per-class
+precision, recall, F1, accuracy, and the confusion matrix. Do not report test
+metrics unless a held-out `test/` set exists.
 
 ## Run the API
 

@@ -33,11 +33,19 @@ def score(model_path: Path, test_dir: Path):
             for images, _ in dataset
         ]
     )
+    clipped_predictions = np.clip(
+        predictions, np.finfo(np.float32).eps, 1 - np.finfo(np.float32).eps
+    )
+    test_loss = -np.mean(
+        labels * np.log(clipped_predictions)
+        + (1 - labels) * np.log1p(-clipped_predictions)
+    )
     predicted_labels = (predictions > 0.5).astype(int)
     precision, recall, f1, _ = precision_recall_fscore_support(
         labels, predicted_labels, labels=[0, 1], zero_division=0
     )
     return {
+        "test_loss": float(test_loss),
         "accuracy": float(accuracy_score(labels, predicted_labels)),
         "precision_mask": float(precision[0]),
         "recall_mask": float(recall[0]),
