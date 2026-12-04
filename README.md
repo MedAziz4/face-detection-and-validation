@@ -85,7 +85,7 @@ Le modèle local `artifacts/mask/mask_classifier.keras` est utilisé s’il est 
 
 ## Tester les backends avec la caméra dans Colab
 
-Pour tester les modèles sans l’interface web, ouvre `colab_backend_camera_test.ipynb` dans Colab et exécute les cellules dans l’ordre. Le notebook démarre seulement les trois APIs, demande l’accès à la caméra Chrome, puis envoie `face_crop` au classificateur mask/no_mask et `head_crop` au classificateur cap/no_cap, avec les mêmes géométries que celles utilisées pour préparer les données. Le modèle de masque est téléversé directement dans le runtime si absent du dépôt. Aucun montage Drive, tunnel public ni mode mock n’est utilisé.
+Pour tester les modèles sans l’interface web, ouvre `colab_backend_camera_test.ipynb` pour une capture webcam ou `colab_backend_upload_test.ipynb` pour téléverser des photos. Les deux notebooks démarrent seulement les trois APIs et envoient `face_crop` au classificateur mask/no_mask et `head_crop` au classificateur cap/no_cap, avec les mêmes géométries que celles utilisées pour préparer les données. Le modèle de masque est téléversé directement dans le runtime s’il est absent du dépôt. Pour la coiffe, les notebooks privilégient `head_cover_B_224.keras`; s’il est absent, ils affichent un avertissement et utilisent le modèle entraîné disponible `head_cover_B.keras`. Aucun montage Drive, tunnel public ni mode mock n’est utilisé.
 
 ## Installation Windows
 
