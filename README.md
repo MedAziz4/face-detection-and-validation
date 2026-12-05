@@ -5,7 +5,7 @@ SurgiGuard est un prototype de vision par ordinateur qui relie deux composants :
 1. **Personne 1** détecte et encadre les visages dans une image.
 2. **Personne 3** classe chaque crop de tête en `cap` ou `no_cap`.
 
-Une interface Next.js permet d’importer une image, de voir les cadres renvoyés par le détecteur et de consulter la classification. Le projet contient aussi des APIs FastAPI, des outils de préparation des crops, des modèles et un flux de démonstration mock.
+Une interface Next.js permet d’importer une image, de voir les cadres renvoyés par le détecteur et de consulter les classifications masque et coiffe. Le projet contient aussi des APIs FastAPI, des outils de préparation des crops, des modèles et un flux de démonstration mock.
 
 > **Limite d’usage :** ce projet est un démonstrateur de recherche. Il ne remplace pas le contrôle d’un professionnel de santé et ne doit pas servir seul à prendre une décision clinique.
 
@@ -24,6 +24,10 @@ projet_computer_vision/
 │   ├── app.py                API FastAPI, /health et /predict, port 8003
 │   ├── train.py              Entraînement d’une variante A ou B
 │   └── evaluate.py           Évaluation comparative A/B
+├── mask/                     Classificateur indépendant mask/no_mask
+│   ├── app.py                API FastAPI, /health et /predict, port 8002
+│   ├── train.py              Entraînement MobileNetV2
+│   └── evaluate.py           Évaluation sur un test set tenu à l’écart
 ├── person3_work/             Données, modèles et rapports de la partie coiffe
 │   ├── raw/                  Images et fichiers CSV de préparation
 │   ├── variants/             Crops A/B répartis en train/validation/test
@@ -48,13 +52,14 @@ Navigateur
    ▼
 Next.js : /api/detect ──► Personne 1 : POST /detect (8001)
    │                         renvoie les boîtes [x, y, largeur, hauteur]
-   │ crop de tête préparé dans le navigateur
-   ▼
-Next.js : /api/classify ─► Personne 3 : POST /predict (8003)
-                             renvoie cap/no_cap et confidence
+   │ crop de visage préparé dans le navigateur
+   ├── crop de tête ───────► Next.js : /api/classify ─────► Personne 3 (8003)
+   │                                                          cap/no_cap
+   └── crop de visage ─────► Next.js : /api/mask-classify ─► Mask (8002)
+                                                              mask/no_mask
 ```
 
-Le détecteur doit être lancé avec le modèle `scratch` pour que les boîtes viennent du checkpoint de la personne 1. Le service de coiffe peut fonctionner en mode `mock` ou `model`.
+Le détecteur doit être lancé avec le modèle `scratch` pour que les boîtes viennent du checkpoint de la personne 1. Le service de coiffe peut fonctionner en mode `mock` ou `model`; l’intégration Colab lance les deux classificateurs en mode `model`.
 
 ## Éléments nécessaires
 
@@ -65,6 +70,22 @@ Le détecteur doit être lancé avec le modèle `scratch` pour que les boîtes v
 - Des données préparées en crops pour entraîner une variante A/B.
 
 Les modèles entraînés et les images de données ne sont pas automatiquement récupérés par Git s’ils ne sont pas inclus dans le dépôt. Vérifie leur présence avant de démarrer les services.
+
+## Exécuter l’interface complète dans Google Colab
+
+Ouvre `colab_full_ui.ipynb` dans Colab, sélectionne un runtime GPU puis exécute les cellules dans l’ordre. Le notebook :
+
+- clone le dépôt GitHub ;
+- charge le détecteur, le modèle de coiffe et le modèle mask/no_mask ;
+- démarre les APIs sur les ports 8001, 8002 et 8003 ;
+- lance Next.js sur le port 3000 ;
+- crée un tunnel Cloudflare temporaire vers l’interface.
+
+Le modèle local `artifacts/mask/mask_classifier.keras` est utilisé s’il est inclus dans le dépôt cloné. Sinon, le notebook propose de téléverser le `.keras` depuis ton ordinateur dans le runtime Colab. Le fichier téléversé disparaît lorsque le runtime est réinitialisé; il faudra le téléverser à nouveau. Le notebook démarre ensuite le détecteur réel, le modèle réel de coiffe et le modèle réel de masque; les prédictions mask/no_mask et cap/no_cap s’affichent ensemble pour chaque visage. Le tunnel Cloudflare fournit une URL publique temporaire : n’envoie que des images que tu es autorisé à traiter et évite les photos identifiables si les règles de consentement ne le permettent pas.
+
+## Tester les backends avec la caméra dans Colab
+
+Pour tester les modèles sans l’interface web, ouvre `colab_backend_camera_test.ipynb` pour une capture webcam ou `colab_backend_upload_test.ipynb` pour téléverser des photos. Les deux notebooks démarrent seulement les trois APIs et envoient `face_crop` au classificateur mask/no_mask et `head_crop` au classificateur cap/no_cap, avec les mêmes géométries que celles utilisées pour préparer les données. Le modèle de masque est téléversé directement dans le runtime s’il est absent du dépôt. Pour la coiffe, les notebooks privilégient `head_cover_B_224.keras`; s’il est absent, ils affichent un avertissement et utilisent le modèle entraîné disponible `head_cover_B.keras`. Aucun montage Drive, tunnel public ni mode mock n’est utilisé.
 
 ## Installation Windows
 
@@ -91,7 +112,7 @@ Pour l’accélération GPU de PyTorch, installe la version correspondant à ta 
 
 ## Lancer l’application complète avec les vrais modèles
 
-Garde **trois fenêtres PowerShell** ouvertes : une pour chaque API et une pour Next.js. Dans chaque fenêtre, les commandes suivantes restent actives jusqu’à `Ctrl+C`.
+Garde **quatre fenêtres PowerShell** ouvertes : une pour chaque API et une pour Next.js. Dans chaque fenêtre, les commandes suivantes restent actives jusqu’à `Ctrl+C`.
 
 ### 1. Détecteur de visages — personne 1
 
@@ -113,7 +134,16 @@ python -m uvicorn head_cover.app:app --host 127.0.0.1 --port 8003
 
 Si ton modèle s’appelle `head_cover_B_224.keras`, remplace le chemin de `HEAD_COVER_MODEL` par celui de ce fichier.
 
-### 3. Interface Next.js
+### 3. Classificateur mask/no_mask
+
+```powershell
+cd C:\Users\MSI\Desktop\projet_computer_vision
+$env:MASK_MODE = "model"
+$env:MASK_MODEL = "artifacts\mask\mask_classifier.keras"
+python -m uvicorn mask.app:app --host 127.0.0.1 --port 8002
+```
+
+### 4. Interface Next.js
 
 ```powershell
 cd C:\Users\MSI\Desktop\projet_computer_vision\frontend
@@ -129,6 +159,7 @@ Dans une quatrième fenêtre PowerShell :
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8001/health
+Invoke-RestMethod http://127.0.0.1:8002/health
 Invoke-RestMethod http://127.0.0.1:8003/health
 ```
 
