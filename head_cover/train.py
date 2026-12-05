@@ -1,4 +1,4 @@
-%%writefile /content/train.py
+# %%writefile /content/train.py
 import argparse
 import os
 
